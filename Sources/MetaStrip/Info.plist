@@ -57,5 +57,7 @@
 	<string>Copyright © 2026 Yevgen 'Scorp' Sukharenko (https://sukharenko.com). MIT License.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>MetaStrip needs permission to save cleaned copies of your photos and videos back to Apple Photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>MetaStrip needs permission to save cleaned copies of your photos and videos back to Apple Photos.</string>
 </dict>
 </plist>

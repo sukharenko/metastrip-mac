@@ -34,6 +34,12 @@ public final class MetaStripViewModel {
         bannerMessage = nil
         isImporting = true
 
+        if source == .applePhotos {
+            Task {
+                await PhotosLibrarySaver.requestAccessIfNeeded()
+            }
+        }
+
         Task {
             var loaded: [MediaFileItem] = []
             for url in newURLs {
@@ -91,6 +97,10 @@ public final class MetaStripViewModel {
                 case .saveCopy, .saveToFolder:
                     self.items[updatedIdx].status = .savedCopy(result.outputURL, fellBackToJPEG: result.fellBackToJPEG)
                 }
+            } catch PhotosLibraryError.permissionDenied {
+                if let updatedIdx = self.items.firstIndex(where: { $0.id == id }) {
+                    self.items[updatedIdx].status = .photosPermissionDenied
+                }
             } catch {
                 if let updatedIdx = self.items.firstIndex(where: { $0.id == id }) {
                     self.items[updatedIdx].status = .failed(error.localizedDescription)
@@ -115,6 +125,10 @@ public final class MetaStripViewModel {
                 try await PhotosLibrarySaver.saveNewAsset(from: result.outputURL, kind: item.kind)
                 if let updatedIdx = self.items.firstIndex(where: { $0.id == id }) {
                     self.items[updatedIdx].status = .savedToPhotos
+                }
+            } catch PhotosLibraryError.permissionDenied {
+                if let updatedIdx = self.items.firstIndex(where: { $0.id == id }) {
+                    self.items[updatedIdx].status = .photosPermissionDenied
                 }
             } catch {
                 if let updatedIdx = self.items.firstIndex(where: { $0.id == id }) {

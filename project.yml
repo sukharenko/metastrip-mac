@@ -29,6 +29,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSHumanReadableCopyright: "Copyright © 2026 Yevgen 'Scorp' Sukharenko (https://sukharenko.com). MIT License."
         NSPhotoLibraryAddUsageDescription: "MetaStrip needs permission to save cleaned copies of your photos and videos back to Apple Photos."
+        NSPhotoLibraryUsageDescription: "MetaStrip needs permission to save cleaned copies of your photos and videos back to Apple Photos."
         CFBundleDocumentTypes:
           - CFBundleTypeName: Image Files
             CFBundleTypeRole: Editor
@@ -42,7 +43,8 @@ targets:
               - public.movie
     entitlements:
       path: Sources/MetaStrip/MetaStrip.entitlements
-      properties: {}
+      properties:
+        com.apple.security.personal-information.photos-library: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_IDENTIFIER)

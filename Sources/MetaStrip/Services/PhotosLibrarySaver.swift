@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Photos
 
@@ -8,7 +9,7 @@ public enum PhotosLibraryError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .permissionDenied:
-            return "Photos access denied. Enable Photos access for MetaStrip in System Settings → Privacy & Security → Photos."
+            return "Photos access is required to save back to Apple Photos."
         case .saveFailed(let reason):
             return "Could not save to Apple Photos: \(reason)"
         }
@@ -17,8 +18,19 @@ public enum PhotosLibraryError: LocalizedError {
 
 /// Saves cleaned photos and videos back to Apple Photos as brand-new assets (never overwriting originals).
 public enum PhotosLibrarySaver {
+    /// Proactively requests Add-Only Photos permission when not yet determined.
+    public static func requestAccessIfNeeded() async {
+        let current = PHPhotoLibrary.authorizationStatus(for: .addOnly)
+        if current == .notDetermined {
+            _ = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        }
+    }
+
     public static func saveNewAsset(from fileURL: URL, kind: MediaKind) async throws {
-        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        var status = PHPhotoLibrary.authorizationStatus(for: .addOnly)
+        if status == .notDetermined {
+            status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        }
         guard status == .authorized || status == .limited else {
             throw PhotosLibraryError.permissionDenied
         }
@@ -34,6 +46,13 @@ public enum PhotosLibrarySaver {
             }
         } catch {
             throw PhotosLibraryError.saveFailed(error.localizedDescription)
+        }
+    }
+
+    @MainActor
+    public static func openPhotosPrivacySettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Photos") {
+            NSWorkspace.shared.open(url)
         }
     }
 }

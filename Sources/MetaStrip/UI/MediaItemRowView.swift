@@ -260,6 +260,17 @@ struct MediaItemRowView: View {
             Label("Saved clean copy back to Apple Photos", systemImage: "checkmark.circle.fill")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.green)
+        case .photosPermissionDenied:
+            HStack(spacing: 6) {
+                Label("Photos permission required.", systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+                Button("Open Settings") {
+                    PhotosLibrarySaver.openPhotosPrivacySettings()
+                }
+                .font(.caption2)
+                .buttonStyle(.link)
+            }
         case let .savedCopy(copyURL, fellBackToJPEG):
             HStack(spacing: 6) {
                 Label(

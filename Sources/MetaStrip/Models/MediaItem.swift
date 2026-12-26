@@ -84,6 +84,7 @@ public enum ItemActionStatus: Equatable, Sendable {
     case overwritten
     case savedCopy(URL, fellBackToJPEG: Bool)
     case savedToPhotos
+    case photosPermissionDenied
     case failed(String)
 }
 
