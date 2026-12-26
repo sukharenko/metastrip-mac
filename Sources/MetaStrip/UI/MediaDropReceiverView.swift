@@ -102,23 +102,14 @@ final class DropReceiverNSView: NSView {
                 .appendingPathComponent("MetaStrip-PhotosDrop-\(UUID().uuidString)", isDirectory: true)
             try? FileManager.default.createDirectory(at: stagingDir, withIntermediateDirectories: true)
 
-            let group = DispatchGroup()
-            let collector = URLCollector()
-            let source: MediaSource = isPhotos ? .applePhotos : .applePhotos
-
-            for receiver in receivers {
-                group.enter()
-                receiver.receivePromisedFiles(atDestination: stagingDir, options: [:], operationQueue: promiseQueue) { url, error in
-                    if error == nil {
-                        collector.append(url)
-                    }
-                    group.leave()
-                }
-            }
-
-            group.notify(queue: .main) { [weak self] in
-                let urls = collector.snapshot()
-                if !urls.isEmpty {
+            let source: MediaSource = .applePhotos
+            Self.receivePromisedFilesOffMainActor(
+                receivers: receivers,
+                stagingDir: stagingDir,
+                queue: promiseQueue
+            ) { [weak self] urls in
+                guard !urls.isEmpty else { return }
+                Task { @MainActor [weak self] in
                     self?.onDropBatch?(DroppedMediaBatch(urls: urls, source: source))
                 }
             }
@@ -142,6 +133,32 @@ final class DropReceiverNSView: NSView {
             return true
         }
         return pb.canReadObject(forClasses: [NSFilePromiseReceiver.self, NSURL.self], options: nil)
+    }
+
+    /// Runs outside @MainActor so Swift 6 does not insert a main-queue isolation assertion
+    /// inside NSFilePromiseReceiver's background completion handler.
+    nonisolated private static func receivePromisedFilesOffMainActor(
+        receivers: [NSFilePromiseReceiver],
+        stagingDir: URL,
+        queue: OperationQueue,
+        completion: @escaping @Sendable ([URL]) -> Void
+    ) {
+        let group = DispatchGroup()
+        let collector = URLCollector()
+
+        for receiver in receivers {
+            group.enter()
+            receiver.receivePromisedFiles(atDestination: stagingDir, options: [:], operationQueue: queue) { url, error in
+                if error == nil {
+                    collector.append(url)
+                }
+                group.leave()
+            }
+        }
+
+        group.notify(queue: .global(qos: .userInitiated)) {
+            completion(collector.snapshot())
+        }
     }
 
     static func pasteboardLooksLikeApplePhotos(_ pb: NSPasteboard) -> Bool {
