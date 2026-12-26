@@ -19,10 +19,12 @@ struct ContentView: View {
                 dragOverlayView
             }
         }
-        .frame(minWidth: 680, minHeight: 480)
-        .onDrop(of: [.fileURL], isTargeted: $isDropTargeted) { providers in
-            handleDrop(providers: providers)
-        }
+        .frame(minWidth: 720, minHeight: 480)
+        .background(
+            MediaDropReceiverView(isTargeted: $isDropTargeted) { batch in
+                viewModel.addURLs(batch.urls, source: batch.source)
+            }
+        )
         .toolbar {
             ToolbarItem(placement: .automatic) {
                 Button {
@@ -163,6 +165,8 @@ struct ContentView: View {
                             item: item,
                             onOverwrite: { viewModel.stripItem(id: item.id, mode: .overwrite) },
                             onSaveCopy: { viewModel.stripItem(id: item.id, mode: .saveCopy) },
+                            onSaveToPhotos: { viewModel.saveItemBackToPhotos(id: item.id) },
+                            onSaveToFolder: { viewModel.saveItemToChosenFolder(id: item.id) },
                             onRemove: { viewModel.removeItem(id: item.id) },
                             onReveal: { viewModel.revealInFinder($0) },
                             onOpenMaps: { viewModel.openInMaps($0) }
@@ -214,19 +218,35 @@ struct ContentView: View {
 
                 Spacer()
 
-                Button("Overwrite All") {
-                    viewModel.stripAll(mode: .overwrite)
-                }
-                .adaptiveGlassButton(prominent: false)
-                .disabled(viewModel.isBatchProcessing || !viewModel.canOverwriteAny)
-                .help("Strip metadata and overwrite all supported files in place")
+                if viewModel.allFromPhotos {
+                    Button("Save to Folder") {
+                        viewModel.saveAllToChosenFolder()
+                    }
+                    .adaptiveGlassButton(prominent: false)
+                    .disabled(viewModel.isBatchProcessing)
+                    .help("Choose a folder to save cleaned copies of all items")
 
-                Button("Save Copies") {
-                    viewModel.stripAll(mode: .saveCopy)
+                    Button("Save back to Photos") {
+                        viewModel.saveAllBackToPhotos()
+                    }
+                    .adaptiveGlassButton(prominent: true, tint: .accentColor)
+                    .disabled(viewModel.isBatchProcessing)
+                    .help("Save brand-new clean copies back to Apple Photos without overwriting originals")
+                } else {
+                    Button("Overwrite All") {
+                        viewModel.stripAll(mode: .overwrite)
+                    }
+                    .adaptiveGlassButton(prominent: false)
+                    .disabled(viewModel.isBatchProcessing || !viewModel.canOverwriteAny)
+                    .help("Strip metadata and overwrite all supported files in place")
+
+                    Button("Save Copies") {
+                        viewModel.stripAll(mode: .saveCopy)
+                    }
+                    .adaptiveGlassButton(prominent: true, tint: .accentColor)
+                    .disabled(viewModel.isBatchProcessing)
+                    .help("Strip metadata and save '-clean' copies next to each file")
                 }
-                .adaptiveGlassButton(prominent: true, tint: .accentColor)
-                .disabled(viewModel.isBatchProcessing)
-                .help("Strip metadata and save '-clean' copies next to each file")
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
@@ -256,40 +276,4 @@ struct ContentView: View {
         .adaptiveGlassCapsule()
     }
 
-    // MARK: - Drop Handling
-
-    private func handleDrop(providers: [NSItemProvider]) -> Bool {
-        let validProviders = providers.filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
-        guard !validProviders.isEmpty else { return false }
-
-        Task {
-            var droppedURLs: [URL] = []
-            for provider in validProviders {
-                if let url = await loadFileURL(from: provider) {
-                    droppedURLs.append(url)
-                }
-            }
-            if !droppedURLs.isEmpty {
-                await MainActor.run {
-                    viewModel.addURLs(droppedURLs)
-                }
-            }
-        }
-        return true
-    }
-
-    private func loadFileURL(from provider: NSItemProvider) async -> URL? {
-        await withCheckedContinuation { continuation in
-            provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
-                if let data = item as? Data,
-                   let url = URL(dataRepresentation: data, relativeTo: nil) {
-                    continuation.resume(returning: url)
-                } else if let url = item as? URL {
-                    continuation.resume(returning: url)
-                } else {
-                    continuation.resume(returning: nil)
-                }
-            }
-        }
-    }
 }

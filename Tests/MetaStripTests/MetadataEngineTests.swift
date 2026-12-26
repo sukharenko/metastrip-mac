@@ -147,6 +147,39 @@ final class MetadataEngineTests: XCTestCase {
         XCTAssertTrue(cleaned.report.allTags.isEmpty, "Unexpected remaining tags: \(cleaned.report.allTags)")
     }
 
+    func testSaveToCustomFolderAndPhotosDetection() async throws {
+        let jpegURL = tempDir.appendingPathComponent("from_photos.jpg")
+        let exportFolder = tempDir.appendingPathComponent("Exports", isDirectory: true)
+        try FileManager.default.createDirectory(at: exportFolder, withIntermediateDirectories: true)
+
+        try writeSyntheticImage(
+            to: jpegURL,
+            uti: UTType.jpeg.identifier,
+            width: 100,
+            height: 100,
+            properties: [
+                kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFSoftware: "Google Imagen"]
+            ]
+        )
+
+        let rawItem = await MetadataInspector.inspect(url: jpegURL, source: .applePhotos)
+        let item = try XCTUnwrap(rawItem)
+        XCTAssertTrue(item.isFromApplePhotos)
+        XCTAssertEqual(item.aspectRatioLabel, "1:1")
+        XCTAssertTrue(item.report.hasAIMetadata)
+
+        let result = try await MetadataStripper.strip(url: jpegURL, kind: .image, mode: .saveToFolder(exportFolder))
+        XCTAssertEqual(result.outputURL.deletingLastPathComponent().standardizedFileURL, exportFolder.standardizedFileURL)
+        XCTAssertEqual(result.outputURL.lastPathComponent, "from_photos-clean.jpg")
+
+        let rawCleaned = await MetadataInspector.inspect(url: result.outputURL)
+        let cleaned = try XCTUnwrap(rawCleaned)
+        XCTAssertFalse(cleaned.report.hasAIMetadata)
+
+        XCTAssertTrue(DropReceiverNSView.urlLooksLikeApplePhotos(URL(fileURLWithPath: "/var/folders/xx/com.apple.Photos/IMG_0001.heic")))
+        XCTAssertFalse(DropReceiverNSView.urlLooksLikeApplePhotos(URL(fileURLWithPath: "/Users/test/Desktop/IMG_0001.heic")))
+    }
+
     // MARK: - Test Fixture Helpers
 
     private func writeSyntheticImage(

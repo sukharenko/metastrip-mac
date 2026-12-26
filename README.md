@@ -8,7 +8,8 @@ A native macOS utility with a Liquid Glass interface for inspecting and strippin
 
 ## Features
 
-- **Drag & Drop** — drop one or multiple photos, videos, or folders directly into the window, open via `⌘O`, or drop onto the Dock icon.
+- **Drag & Drop (Finder + Apple Photos)** — drop one or multiple photos, videos, or folders from Finder, open via `⌘O`, drop onto the Dock icon, or drag directly from **Apple Photos** (file promises supported).
+- **Apple Photos Workflow** — items dragged from Apple Photos are detected automatically and offer **Save back to Photos** (adds a clean copy without overwriting the original) and **Save to Folder** (choose destination folder).
 - **Wide Format Support** — HEIC, HEIF, JPEG, PNG, WebP, TIFF, GIF, BMP, AVIF, RAW (DNG/CR2/NEF/ARW), plus MP4, MOV, and M4V videos.
 - **Always-Visible Basic Specs** — immediately displays format, visual dimensions (EXIF-orientation aware), aspect ratio (`4:3`, `16:9`, `1:1`, etc.), color model/profile (`RGB · Display P3`, `RGBA · sRGB`, `CMYK`, `16-bit`, `HEVC · Rec.709`), and file size right in the list.
 - **AI Generator Detection** — highlights AI provenance across C2PA / Content Credentials (`jumb` / `caBX`), IPTC/XMP `DigitalSourceType`, PNG `tEXt`/`iTXt`/`zTXt` chunks (Automatic1111, ComfyUI `prompt`/`workflow`, NovelAI, InvokeAI, SwarmUI, Midjourney), and EXIF/QuickTime tags (OpenAI / ChatGPT / DALL-E / Sora, Google AI / Imagen / Gemini / Veo, Adobe Firefly, Midjourney, Flux, Runway, Kling, etc.).

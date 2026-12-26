@@ -4,9 +4,10 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-public enum StripMode: Sendable {
+public enum StripMode: Sendable, Equatable {
     case overwrite
     case saveCopy
+    case saveToFolder(URL)
 }
 
 public struct StripResult: Sendable, Equatable {
@@ -85,7 +86,10 @@ public enum MetadataStripper {
             finalURL = url
             writeURL = makeTempURL(nextTo: url, extension: targetExt)
         case .saveCopy:
-            finalURL = makeCleanCopyURL(for: url, extension: targetExt)
+            finalURL = makeCleanCopyURL(for: url, in: url.deletingLastPathComponent(), extension: targetExt)
+            writeURL = finalURL
+        case .saveToFolder(let folderURL):
+            finalURL = makeCleanCopyURL(for: url, in: folderURL, extension: targetExt)
             writeURL = finalURL
         }
 
@@ -195,7 +199,10 @@ public enum MetadataStripper {
             finalURL = url
             writeURL = makeTempURL(nextTo: url, extension: ext.isEmpty ? "mp4" : ext)
         case .saveCopy:
-            finalURL = makeCleanCopyURL(for: url, extension: ext.isEmpty ? "mp4" : ext)
+            finalURL = makeCleanCopyURL(for: url, in: url.deletingLastPathComponent(), extension: ext.isEmpty ? "mp4" : ext)
+            writeURL = finalURL
+        case .saveToFolder(let folderURL):
+            finalURL = makeCleanCopyURL(for: url, in: folderURL, extension: ext.isEmpty ? "mp4" : ext)
             writeURL = finalURL
         }
 
@@ -294,8 +301,8 @@ public enum MetadataStripper {
 
     // MARK: - Path Helpers
 
-    public static func makeCleanCopyURL(for url: URL, extension targetExt: String) -> URL {
-        let dir = url.deletingLastPathComponent()
+    public static func makeCleanCopyURL(for url: URL, in directory: URL? = nil, extension targetExt: String) -> URL {
+        let dir = directory ?? url.deletingLastPathComponent()
         let stem = url.deletingPathExtension().lastPathComponent
         let ext = targetExt.isEmpty ? "jpg" : targetExt
         let fm = FileManager.default

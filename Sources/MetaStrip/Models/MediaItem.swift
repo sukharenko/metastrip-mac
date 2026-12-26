@@ -6,6 +6,11 @@ public enum MediaKind: String, Sendable, Equatable {
     case video
 }
 
+public enum MediaSource: String, Sendable, Equatable {
+    case finder
+    case applePhotos
+}
+
 public enum MetadataCategory: String, Sendable, Equatable, CaseIterable {
     case aiGenerator = "AI Generator"
     case location = "Location"
@@ -78,6 +83,7 @@ public enum ItemActionStatus: Equatable, Sendable {
     case processing
     case overwritten
     case savedCopy(URL, fellBackToJPEG: Bool)
+    case savedToPhotos
     case failed(String)
 }
 
@@ -85,6 +91,7 @@ public struct MediaFileItem: Identifiable {
     public let id: UUID
     public let url: URL
     public let kind: MediaKind
+    public let source: MediaSource
     public let formatLabel: String
     public let dimensionsLabel: String?
     public let aspectRatioLabel: String?
@@ -99,6 +106,7 @@ public struct MediaFileItem: Identifiable {
         id: UUID = UUID(),
         url: URL,
         kind: MediaKind,
+        source: MediaSource = .finder,
         formatLabel: String,
         dimensionsLabel: String?,
         aspectRatioLabel: String? = nil,
@@ -112,6 +120,7 @@ public struct MediaFileItem: Identifiable {
         self.id = id
         self.url = url
         self.kind = kind
+        self.source = source
         self.formatLabel = formatLabel
         self.dimensionsLabel = dimensionsLabel
         self.aspectRatioLabel = aspectRatioLabel
@@ -121,6 +130,10 @@ public struct MediaFileItem: Identifiable {
         self.thumbnail = thumbnail
         self.report = report
         self.status = status
+    }
+
+    public var isFromApplePhotos: Bool {
+        source == .applePhotos
     }
 
     public var fileName: String {

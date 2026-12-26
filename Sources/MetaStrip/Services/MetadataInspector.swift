@@ -31,22 +31,22 @@ public enum MetadataInspector {
         return false
     }
 
-    public static func inspect(url: URL) async -> MediaFileItem? {
+    public static func inspect(url: URL, source: MediaSource = .finder) async -> MediaFileItem? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         let ext = url.pathExtension.lowercased()
         let utType = UTType(filenameExtension: ext)
 
         let isVideo = supportedVideoExtensions.contains(ext) || (utType?.conforms(to: .movie) == true)
         if isVideo {
-            return await inspectVideo(url: url)
+            return await inspectVideo(url: url, source: source)
         } else {
-            return inspectImage(url: url)
+            return inspectImage(url: url, source: source)
         }
     }
 
     // MARK: - Image Inspection
 
-    private static func inspectImage(url: URL) -> MediaFileItem? {
+    private static func inspectImage(url: URL, source mediaSource: MediaSource) -> MediaFileItem? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
               CGImageSourceGetCount(source) > 0 else {
             return nil
@@ -84,6 +84,7 @@ public enum MetadataInspector {
         return MediaFileItem(
             url: url,
             kind: .image,
+            source: mediaSource,
             formatLabel: formatLabel,
             dimensionsLabel: dimensionsLabel,
             aspectRatioLabel: aspectRatioLabel,
@@ -217,7 +218,7 @@ public enum MetadataInspector {
 
     // MARK: - Video Inspection
 
-    private static func inspectVideo(url: URL) async -> MediaFileItem? {
+    private static func inspectVideo(url: URL, source mediaSource: MediaSource) async -> MediaFileItem? {
         let asset = AVURLAsset(url: url)
         let formatLabel = url.pathExtension.uppercased()
         let fileSize = fileSizeBytes(for: url)
@@ -329,6 +330,7 @@ public enum MetadataInspector {
         return MediaFileItem(
             url: url,
             kind: .video,
+            source: mediaSource,
             formatLabel: formatLabel,
             dimensionsLabel: dimensionsLabel,
             aspectRatioLabel: aspectRatioLabel,

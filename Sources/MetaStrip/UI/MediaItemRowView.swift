@@ -4,6 +4,8 @@ struct MediaItemRowView: View {
     let item: MediaFileItem
     let onOverwrite: () -> Void
     let onSaveCopy: () -> Void
+    let onSaveToPhotos: () -> Void
+    let onSaveToFolder: () -> Void
     let onRemove: () -> Void
     let onReveal: (URL) -> Void
     let onOpenMaps: (GeoCoordinate) -> Void
@@ -21,6 +23,15 @@ struct MediaItemRowView: View {
                             .font(.system(.headline, design: .default))
                             .lineLimit(1)
                             .truncationMode(.middle)
+
+                        if item.isFromApplePhotos {
+                            Label("Photos", systemImage: "photo.on.rectangle.angled")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.blue)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Color.blue.opacity(0.14), in: Capsule())
+                        }
 
                         Spacer(minLength: 4)
                     }
@@ -61,6 +72,9 @@ struct MediaItemRowView: View {
             return Color.orange.opacity(0.35)
         }
         if case .overwritten = item.status {
+            return Color.green.opacity(0.35)
+        }
+        if case .savedToPhotos = item.status {
             return Color.green.opacity(0.35)
         }
         return Color.primary.opacity(0.08)
@@ -242,6 +256,10 @@ struct MediaItemRowView: View {
             Label("Overwritten cleanly", systemImage: "checkmark.circle.fill")
                 .font(.caption2.weight(.medium))
                 .foregroundStyle(.green)
+        case .savedToPhotos:
+            Label("Saved clean copy back to Apple Photos", systemImage: "checkmark.circle.fill")
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.green)
         case let .savedCopy(copyURL, fellBackToJPEG):
             HStack(spacing: 6) {
                 Label(
@@ -272,29 +290,47 @@ struct MediaItemRowView: View {
 
     private var actionButtonsView: some View {
         HStack(spacing: 6) {
-            Button("Overwrite") {
-                onOverwrite()
-            }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-            .disabled(item.status == .processing || !item.canOverwriteInOriginalFormat)
-            .help(
-                item.canOverwriteInOriginalFormat
-                    ? "Strip metadata and overwrite original file"
-                    : "\(item.formatLabel) cannot be overwritten directly — use Save Copy to export as JPEG"
-            )
+            if item.isFromApplePhotos {
+                Button("Save back to Photos") {
+                    onSaveToPhotos()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .disabled(item.status == .processing)
+                .help("Strip metadata and save a brand-new clean copy to Apple Photos (does not overwrite original)")
 
-            Button("Save Copy") {
-                onSaveCopy()
+                Button("Save to Folder") {
+                    onSaveToFolder()
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(item.status == .processing)
+                .help("Strip metadata and choose a folder to save the '-clean' copy")
+            } else {
+                Button("Overwrite") {
+                    onOverwrite()
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(item.status == .processing || !item.canOverwriteInOriginalFormat)
+                .help(
+                    item.canOverwriteInOriginalFormat
+                        ? "Strip metadata and overwrite original file"
+                        : "\(item.formatLabel) cannot be overwritten directly — use Save Copy to export as JPEG"
+                )
+
+                Button("Save Copy") {
+                    onSaveCopy()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .disabled(item.status == .processing)
+                .help(
+                    item.canOverwriteInOriginalFormat
+                        ? "Strip metadata and save as a new '-clean' file"
+                        : "Strip metadata and save as a new '-clean.jpg' file"
+                )
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.small)
-            .disabled(item.status == .processing)
-            .help(
-                item.canOverwriteInOriginalFormat
-                    ? "Strip metadata and save as a new '-clean' file"
-                    : "Strip metadata and save as a new '-clean.jpg' file"
-            )
 
             Button {
                 onRemove()
