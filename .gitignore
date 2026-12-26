@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Xcode
+DerivedData/
+.derivedData*/
+build/
+dist/
+*.xcuserdata
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Local signing, notarization, private scripts & secrets — NEVER commit these
+_private/
+_keys/
+Config/Local.xcconfig
+*.p12
+*.cer
+*.key
+*.csr
+*.mobileprovision
+*.provisionprofile
+.env
+*.env
+.env.*
+!.env.example
+ExportOptions*.plist
+AuthKey_*.p8
+icon_master.png

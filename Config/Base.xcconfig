@@ -1,0 +1,19 @@
+// Shared open-source build settings.
+// Do NOT put Apple Developer Team IDs, signing certificates, or API keys here.
+// For local signing or notarized releases, copy Local.xcconfig.example to Local.xcconfig (gitignored).
+
+PRODUCT_NAME = $(TARGET_NAME)
+APP_BUNDLE_IDENTIFIER = com.sukharenko.metastrip.mac
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+
+SWIFT_VERSION = 6.0
+MACOSX_DEPLOYMENT_TARGET = 14.0
+
+// Ad-hoc local signing by default so the repo builds cleanly without any developer credentials.
+CODE_SIGN_STYLE = Automatic
+DEVELOPMENT_TEAM =
+CODE_SIGN_IDENTITY = -
+
+// Optional local overrides (gitignored).
+#include? "Local.xcconfig"

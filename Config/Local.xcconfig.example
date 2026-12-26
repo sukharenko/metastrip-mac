@@ -1,0 +1,6 @@
+// Copy this file to Config/Local.xcconfig (gitignored) to configure local signing.
+//
+// DEVELOPMENT_TEAM = YOUR_APPLE_TEAM_ID
+// APP_BUNDLE_IDENTIFIER = com.sukharenko.metastrip.mac
+// CODE_SIGN_STYLE = Automatic
+// CODE_SIGN_IDENTITY = Developer ID Application
