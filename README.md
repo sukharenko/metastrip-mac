@@ -4,7 +4,8 @@ A native macOS utility with a Liquid Glass interface for inspecting and strippin
 
 ## Download
 
-- Browse signed & notarized Universal releases (`arm64` + `x86_64`) on the [Releases page](https://github.com/sukharenko/metastrip-mac/releases).
+- **macOS (Free & Open Source)**: Browse signed & notarized Universal releases (`arm64` + `x86_64`) on the [Releases page](https://github.com/sukharenko/metastrip-mac/releases).
+- **iPhone & iPad**: Available on the [App Store](https://apps.apple.com/app/id6852450952).
 
 ## Features
 
